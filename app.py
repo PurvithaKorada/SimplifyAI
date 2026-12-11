@@ -7,6 +7,16 @@ from ibm_watsonx_ai.foundation_models import ModelInference
 
 load_dotenv()
 
+def get_config(key, default=""):
+    value = os.getenv(key)
+    if value:
+        return value.strip()
+
+    try:
+        return str(st.secrets.get(key, default)).strip()
+    except Exception:
+        return default
+        
 st.set_page_config(
     page_title="SimplifyAI | Learn Smarter",
     page_icon="📘",
@@ -155,10 +165,14 @@ with st.sidebar:
     st.caption("Your AI-powered study companion")
     st.divider()
     st.subheader("IBM watsonx.ai settings")
-    api_key = os.getenv("WATSONX_API_KEY", "").strip()
-    project_id = os.getenv("WATSONX_PROJECT_ID", "").strip()
-    watsonx_url = os.getenv("WATSONX_URL", "https://eu-de.ml.cloud.ibm.com").strip()
-    model_id = os.getenv("WATSONX_MODEL_ID", "ibm/granite-4-h-small").strip()
+    api_key = get_config("WATSONX_API_KEY")
+    project_id = get_config("WATSONX_PROJECT_ID")
+    watsonx_url = get_config(
+    "WATSONX_URL", "https://eu-de.ml.cloud.ibm.com"
+    )
+    model_id = get_config(
+    "WATSONX_MODEL_ID", "ibm/granite-4-h-small"
+    )
 
     if api_key and project_id:
         st.success("Credentials found in .env")
